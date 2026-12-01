@@ -188,7 +188,7 @@ A build signed with a free Apple Account stops opening after 7 days ([SETUP.md Â
 **This phone** shows when the build runs out. From 3 days before, the connect screen warns, and a
 notification reminds you the day before (iOS asks for permission the first time). The Mac's menu also shows
 the date for each phone and turns orange in the last day. To reset the 7 days, connect the phone and run
-`tools/scripts/release.sh`.
+`tools/scripts/release.sh`, or let the Mac do it before then with `tools/scripts/renew.sh --install`.
 
 ## The Mac's menu
 

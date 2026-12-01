@@ -253,6 +253,21 @@ sends a reminder the day before, and the Mac's menu shows the date for each phon
 membership makes it a year, and also allows Developer ID signing and notarization, which you need only to
 give the Mac app to other people (see [app-store.md](app-store.md)).
 
+**Renew it automatically.** With the phone connected once (USB or the same Wi-Fi), run:
+
+```bash
+tools/scripts/renew.sh --install
+```
+
+A LaunchAgent then checks at 10:00 and 20:00 (a Mac that was asleep checks when it wakes). With less than
+2 days left it rebuilds the phone app and reinstalls it over Wi-Fi, leaving the Mac host running. It builds
+the release tag of the Mac host you have installed (`v<version>`), or this checkout's last commit if that tag
+doesn't exist, in a separate copy, so uncommitted work never reaches the phone. A notification says when it
+renewed, or that the phone wasn't reachable (unlocked, on the same Wi-Fi) and it tries again at the next
+check. `--status` shows the expiry, `--force` renews now, and `--uninstall` stops it. If you have more than
+one phone, put `CLAMSHELL_DEVICE=<name or UDID>` in front of `--install`. Log:
+`~/Library/Logs/Clamshell/renew.log`.
+
 ## 8. Uninstalling
 
 - **Phone:** delete the Clamshell app.
@@ -272,7 +287,7 @@ give the Mac app to other people (see [app-store.md](app-store.md)).
 | "… is not available" (bundle ID) | Someone else registered it: `tools/scripts/configure.sh --force <TEAM_ID> <another prefix>`. |
 | "no iPhone connected" | Unlock the phone, connect the cable, tap Trust, and check Developer Mode is on. Then run the script again. |
 | "Untrusted Developer" on the phone | Settings › General › VPN & Device Management › your account › Trust. |
-| The app won't open after a week | The free provisioning profile expired: run `tools/scripts/release.sh` again. |
+| The app won't open after a week | The free provisioning profile expired: run `tools/scripts/release.sh` again, and `tools/scripts/renew.sh --install` so it's renewed automatically (§7). |
 | Phone can't find the Mac | Same Wi-Fi on both (not a guest network, no client isolation)? Host running? Local Network allowed on the phone (Settings › Privacy & Security › Local Network) and on the Mac? |
 | "Could not connect" | Paired with this Mac? After **Revoke** on the Mac, or reinstalling the app, pair again. |
 | Black screen, menu says "Screen Recording permission is needed" | §4 step 2, then quit and reopen the host. |

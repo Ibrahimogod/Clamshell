@@ -2,6 +2,17 @@
 
 All notable changes per milestone. Dates are 2026.
 
+## Unreleased
+
+- **The Mac renews the phone app before the free 7-day profile runs out.** `tools/scripts/renew.sh --install`
+  adds a LaunchAgent (`dev.clamshell.renew`) that checks at 10:00 and 20:00. With less than 2 days left
+  (`CLAMSHELL_RENEW_HOURS`), it builds the release tag of the installed Mac host (`v<version>`, else the last
+  commit) in a separate copy under `~/Library/Caches/Clamshell/renew`, so uncommitted work is never installed.
+  It sets the old Clamshell profiles aside so Xcode downloads a fresh one, installs over Wi-Fi, and records the
+  new expiry. On failure it puts the profiles back and sends a notification. `--status`, `--force` and
+  `--uninstall` are also available. Log: `~/Library/Logs/Clamshell/renew.log` (SETUP.md §7).
+- `release.sh --phone-only` builds and installs just the phone app and leaves the running Mac host alone.
+
 ## 1.3.0: The Mac notices a new home address, phones follow it, and prebuilt downloads (2026-11-21)
 
 - **Prebuilt downloads, without a paid Apple Developer membership.** Pushing a `v*` tag runs
