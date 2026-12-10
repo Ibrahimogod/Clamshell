@@ -95,7 +95,8 @@ Once the apps are installed, this is the setup that works best day to day. Each 
 
 **On the phone:**
 - Allow **Local Network** (the app finds the Mac with Bonjour) (§5).
-- With a free Apple Account, run `tools/scripts/release.sh` again before the 7-day profile runs out (§7).
+- With a free Apple Account, run `tools/scripts/release.sh` again before the 7-day profile runs out, or
+  `tools/scripts/renew.sh --install` once to have the Mac renew it automatically (§7).
 - Optional: **Touch ID before connecting**, and the Mac's **Hide this Mac's screen during a
   session** (on by default away from home) ([USAGE.md](docs/USAGE.md)).
 
