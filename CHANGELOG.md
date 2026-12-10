@@ -9,7 +9,9 @@ All notable changes per milestone. Dates are 2026.
   (`CLAMSHELL_RENEW_HOURS`), it builds the release tag of the installed Mac host (`v<version>`, else the last
   commit) in a separate copy under `~/Library/Caches/Clamshell/renew`, so uncommitted work is never installed.
   It sets the old Clamshell profiles aside so Xcode downloads a fresh one, installs over Wi-Fi, and records the
-  new expiry. On failure it puts the profiles back and sends a notification. `--status`, `--force` and
+  new expiry. On failure it puts the profiles back and sends a notification. The LaunchAgent runs a copy of
+  `renew.sh` and `release.sh` in `~/Library/Application Support/Clamshell/renew`, not the checkout's: a
+  checkout on a branch without the script made every check fail with exit 127, and the profile ran out. `--status`, `--force` and
   `--uninstall` are also available. Log: `~/Library/Logs/Clamshell/renew.log` (SETUP.md §7).
 - `release.sh --phone-only` builds and installs just the phone app and leaves the running Mac host alone.
 

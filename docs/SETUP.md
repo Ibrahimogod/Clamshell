@@ -265,8 +265,9 @@ the release tag of the Mac host you have installed (`v<version>`), or this check
 doesn't exist, in a separate copy, so uncommitted work never reaches the phone. A notification says when it
 renewed, or that the phone wasn't reachable (unlocked, on the same Wi-Fi) and it tries again at the next
 check. `--status` shows the expiry, `--force` renews now, and `--uninstall` stops it. If you have more than
-one phone, put `CLAMSHELL_DEVICE=<name or UDID>` in front of `--install`. Log:
-`~/Library/Logs/Clamshell/renew.log`.
+one phone, put `CLAMSHELL_DEVICE=<name or UDID>` in front of `--install`. `--install` keeps its own copy
+of the scripts in `~/Library/Application Support/Clamshell/renew`, so switching branches doesn't break it; run
+it again after pulling a new version of them. Log: `~/Library/Logs/Clamshell/renew.log`.
 
 ## 8. Uninstalling
 

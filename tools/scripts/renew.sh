@@ -11,8 +11,13 @@
 # commit if there is no such tag, in a separate copy: uncommitted work is never installed. The phone has to
 # be on the same Wi-Fi (or USB) and paired with this Mac; if it isn't, the next check tries again, and a
 # notification says so. Log: ~/Library/Logs/Clamshell/renew.log
+# --install copies this script and release.sh to ~/Library/Application Support/Clamshell/renew and runs them
+# from there, so checking out a branch without them (or an older release.sh) doesn't break the check.
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="${CLAMSHELL_ROOT:-$(cd "$HERE/../.." && pwd)}"
+RELEASE="$HERE/release.sh"               # next to this script: in the repo, or the installed copy
+SUPPORT="$HOME/Library/Application Support/Clamshell/renew"
 LABEL="dev.clamshell.renew"
 AGENT="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG_DIR="$HOME/Library/Logs/Clamshell"; LOG="$LOG_DIR/renew.log"
@@ -72,7 +77,12 @@ print(ok[0]["hardwareProperties"]["udid"] if ok else "")' "$j"
 install_agent() {
     local device; device=$(pick_device)
     [[ -n "$device" ]] || { echo "No paired iPhone found: connect it once, or set CLAMSHELL_DEVICE=<name or UDID>."; exit 1; }
-    mkdir -p "$(dirname "$AGENT")"
+    [[ -f "$RELEASE" ]] || { echo "release.sh isn't next to renew.sh ($RELEASE)"; exit 1; }
+    mkdir -p "$(dirname "$AGENT")" "$SUPPORT"
+    if [[ "$HERE" != "$SUPPORT" ]]; then
+        cp "$HERE/renew.sh" "$SUPPORT/renew.sh"; cp "$RELEASE" "$SUPPORT/release.sh"
+        chmod +x "$SUPPORT/renew.sh" "$SUPPORT/release.sh"
+    fi
     cat >"$AGENT" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -80,11 +90,12 @@ install_agent() {
 <dict>
     <key>Label</key><string>$LABEL</string>
     <key>ProgramArguments</key>
-    <array><string>/bin/bash</string><string>$ROOT/tools/scripts/renew.sh</string></array>
+    <array><string>/bin/bash</string><string>$SUPPORT/renew.sh</string></array>
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
         <key>CLAMSHELL_DEVICE</key><string>$device</string>
+        <key>CLAMSHELL_ROOT</key><string>$ROOT</string>
     </dict>
     <key>StartCalendarInterval</key>
     <array>
@@ -107,7 +118,7 @@ case "${1:-}" in
     --install) install_agent; exit 0 ;;
     --uninstall)
         launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-        rm -f "$AGENT"; echo "Stopped: the phone app is no longer renewed automatically."; exit 0 ;;
+        rm -f "$AGENT"; rm -rf "$SUPPORT"; echo "Stopped: the phone app is no longer renewed automatically."; exit 0 ;;
     --status)
         e=$(expires)
         [[ -n "$e" ]] && echo "phone app expires: $(local_time "$e") ($(hours_left "$e") h left)" || echo "phone app expiry: unknown"
@@ -139,8 +150,8 @@ git -C "$ROOT" worktree remove --force "$SRC" >/dev/null 2>&1; rm -rf "$SRC"; gi
 git -C "$ROOT" worktree add --detach "$SRC" "$REF" >/dev/null 2>&1 || { say "couldn't check out $REF"; notify "Couldn't renew the phone app: see renew.log"; exit 1; }
 cleanup_src() { git -C "$ROOT" worktree remove --force "$SRC" >/dev/null 2>&1; rm -rf "$SRC"; }
 cp "$LOCAL" "$SRC/mac-host/Config/"
-# This checkout's release.sh: older tags' copies have no --phone-only and would restart the Mac host.
-cp "$ROOT/tools/scripts/release.sh" "$SRC/tools/scripts/release.sh"
+# The release.sh next to this script: older tags' copies have no --phone-only and would restart the Mac host.
+cp "$RELEASE" "$SRC/tools/scripts/release.sh"
 say "building $REF ($(git -C "$SRC" rev-parse --short HEAD))"
 
 # Xcode reuses a profile until it expires; set ours aside so it downloads a fresh 7-day one.
